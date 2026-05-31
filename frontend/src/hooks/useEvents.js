@@ -25,20 +25,35 @@ export function useEvents({ live = false } = {}) {
       };
     }
 
-    socket.connect();
-    socket.on("connect", () => setConnected(true));
-    socket.on("disconnect", () => setConnected(false));
-    socket.on("newEvent", (event) => {
+    const handleConnect = () => setConnected(true);
+    const handleDisconnect = () => setConnected(false);
+    const handleNewEvent = (event) => {
       setEvents((current) => [event, ...current.filter((item) => item._id !== event._id)]);
-    });
+    };
+
+    // Ensure fresh listener registrations after reconnections
+    socket.off("connect", handleConnect);
+    socket.off("disconnect", handleDisconnect);
+    socket.off("newEvent", handleNewEvent);
+
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
+    socket.on("newEvent", handleNewEvent);
+
+    // Helpful signals when connection fails in production
+    socket.on("connect_error", (err) => setError(err?.message || "Socket connect_error"));
+
+    socket.connect();
+
 
     return () => {
       mounted = false;
-      socket.off("connect");
-      socket.off("disconnect");
-      socket.off("newEvent");
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+      socket.off("newEvent", handleNewEvent);
       socket.disconnect();
     };
+
   }, [live]);
 
   return { events, setEvents, connected, error, setError };

@@ -62,6 +62,17 @@ Required backend variables:
 - `API_KEY` - API key required for write operations (`POST`, `PUT`, `DELETE`) on `/api/events`
 - `FRONTEND_ORIGINS` - comma-separated allowed origins for Socket.IO in production
 
+For a deployed frontend on Vercel and backend on Render, set `FRONTEND_ORIGINS` to include:
+
+```env
+FRONTEND_ORIGINS=https://radar180.vercel.app,https://radar-y8qg.onrender.com
+```
+
+Then add these Vite variables to your Vercel frontend deployment:
+
+- `VITE_API_URL=https://radar-y8qg.onrender.com/api`
+- `VITE_SOCKET_URL=https://radar-y8qg.onrender.com`
+
 ### IoT event payload
 
 Your IoT device should POST JSON to:

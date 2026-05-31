@@ -1,6 +1,9 @@
+require('dotenv').config();
 const axios = require("axios");
 
 const API_URL = process.env.API_URL || "http://localhost:5000/api/events";
+const API_KEY = process.env.API_KEY || "";
+const API_KEY_HEADER = process.env.API_KEY_HEADER || "x-api-key";
 
 const zones = [1, 2, 3, 4, 5];
 const risks = ["LOW", "MEDIUM", "HIGH"];
@@ -39,7 +42,9 @@ function generateEvent() {
 async function sendEvent() {
   try {
     const event = generateEvent();
-    const response = await axios.post(API_URL, event);
+    const response = await axios.post(API_URL, event, {
+      headers: API_KEY ? { [API_KEY_HEADER]: API_KEY } : {},
+    });
 
     console.log("Event sent successfully:");
     console.log(response.data);

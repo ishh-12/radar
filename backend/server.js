@@ -11,7 +11,8 @@ const { connectRedis } = require("./config/redis");
 const app = express();
 const server = http.createServer(app);
 
-const FRONTEND_ORIGINS = (process.env.FRONTEND_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
+const DEFAULT_FRONTEND_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173,https://radar180.vercel.app,https://radar-y8qg.onrender.com';
+const FRONTEND_ORIGINS = (process.env.FRONTEND_ORIGINS || DEFAULT_FRONTEND_ORIGINS)
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -20,8 +21,12 @@ const ioCors = process.env.NODE_ENV === 'production'
   ? { origin: FRONTEND_ORIGINS, methods: ['GET', 'POST'] }
   : { origin: true, methods: ['GET', 'POST'] };
 
+console.log('Socket.IO allowed origins:', FRONTEND_ORIGINS);
+
 const io = new Server(server, {
   cors: ioCors,
+  // Match the client-side Socket.IO path
+  path: '/socket.io',
   // allow both polling and websocket transports for robustness
   transports: ['polling', 'websocket'],
 });
@@ -64,20 +69,22 @@ app.set("io", io);
 
 const DEFAULT_PORT = 5000;
 const requestedPort = parseInt(process.env.PORT, 10) || DEFAULT_PORT;
+const MAX_PORT_ATTEMPTS = 10;
 let activePort = requestedPort;
 
-const startServer = (port) => {
+const startServer = (port, attempt = 0) => {
+  server.removeAllListeners("error");
   server.once("error", (error) => {
     if (error.code === "EADDRINUSE") {
-      if (!process.env.PORT && port === DEFAULT_PORT) {
-        const fallbackPort = DEFAULT_PORT + 1;
+      if (attempt < MAX_PORT_ATTEMPTS) {
+        const fallbackPort = port + 1;
         console.warn(`Port ${port} is already in use. Trying fallback port ${fallbackPort}...`);
         activePort = fallbackPort;
-        startServer(fallbackPort);
+        startServer(fallbackPort, attempt + 1);
         return;
       }
 
-      console.error(`Port ${port} is already in use. Please stop the process using it or set a different PORT.`);
+      console.error(`Ports ${requestedPort}-${port} are unavailable. Please stop the process using one of them or set a different PORT.`);
       process.exit(1);
     }
 
