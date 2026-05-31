@@ -1,45 +1,22 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const eventSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-    },
-    description: {
-      type: String,
-    },
-    date: {
-      type: Date,
-      required: true,
-    },
-    location: {
-      type: String,
-    },
-    organizer: {
-      type: String,
-      required: true,
-    },
-    attendees: {
+    zone: {
       type: Number,
-      default: 0,
+      required: [true, "Zone is required"],
+      min: [1, "Zone must be at least 1"],
     },
-     zone: {
-      type: Number,
-      required: true,
-    },
-
     risk: {
       type: String,
+      required: [true, "Risk is required"],
       enum: ["LOW", "MEDIUM", "HIGH"],
-      required: true,
     },
-
     message: {
       type: String,
-      required: true,
+      required: [true, "Message is required"],
+      trim: true,
     },
-
     timestamp: {
       type: Date,
       default: Date.now,
@@ -50,4 +27,4 @@ const eventSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('Event', eventSchema);
+module.exports = mongoose.model("Event", eventSchema); 
