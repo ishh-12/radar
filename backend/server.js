@@ -92,6 +92,11 @@ const startServer = (port) => {
 };
 
 startServer(requestedPort);
+
+if (!process.env.API_KEY) {
+  console.warn('Warning: API_KEY is not set. POST/PUT/DELETE on /api/events will be unprotected. Set API_KEY in backend/.env to enable write authentication.');
+}
+
 // Graceful shutdown and error handling to avoid port conflicts on restarts
 const shutdown = (signal) => {
   console.log(`Received ${signal} - shutting down server...`);

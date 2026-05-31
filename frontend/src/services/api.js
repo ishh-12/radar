@@ -1,6 +1,9 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const API_URL = BASE_URL.endsWith("/api") ? BASE_URL : `${BASE_URL}/api`;
-
+const BASE_URL = import.meta.env.VITE_API_URL || "";
+const API_URL = BASE_URL
+  ? BASE_URL.endsWith("/api")
+    ? BASE_URL
+    : `${BASE_URL}/api`
+  : "/api";
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {

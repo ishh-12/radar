@@ -50,9 +50,43 @@ npm run dev
 
 Open the browser at `http://localhost:5173`.
 
+### Environment variables
+
+Copy `backend/.env.example` to `backend/.env` and update values as needed.
+
+Required backend variables:
+
+- `PORT` - backend listening port (default `5000`)
+- `MONGO_URI` - MongoDB connection string
+- `REDIS_URL` - optional Redis URL for caching
+- `API_KEY` - API key required for write operations (`POST`, `PUT`, `DELETE`) on `/api/events`
+- `FRONTEND_ORIGINS` - comma-separated allowed origins for Socket.IO in production
+
+### IoT event payload
+
+Your IoT device should POST JSON to:
+
+- `http://localhost:5000/api/events`
+
+Required request body:
+
+```json
+{
+  "zone": 1,
+  "risk": "HIGH",
+  "message": "Person detected near sensor A"
+}
+```
+
+Use the header:
+
+- `x-api-key: YOUR_API_KEY`
+
+If `API_KEY` is not set in `.env`, write routes are not protected by API key.
+
 ## Docker deployment
 
-From the project root:
+For local development:
 
 ```bash
 docker compose up --build
@@ -63,7 +97,28 @@ This starts:
 - `backend` on port `5000`
 - `frontend` on port `4173`
 
-> Redis is optional and only required when `REDIS_URL` is configured.
+For production-like deployment with reverse proxy routing:
+
+```bash
+docker compose -f docker-compose.prod.yml up --build
+```
+
+This starts:
+
+- `proxy` on port `80`
+- `backend` internal on port `5000`
+- `frontend` internal on port `80`
+
+The proxy forwards:
+
+- `/api/` and `/socket.io/` to the backend
+- `/` to the built frontend
+
+### TLS / HTTPS
+
+The production compose file does not configure certificates by default.
+If you want HTTPS, add a TLS-enabled Nginx config and mount certificate files into the `proxy` service.
+For example, use `ssl_certificate` and `ssl_certificate_key` in an Nginx server block, or place certs under `/etc/nginx/ssl`.
 
 ## Live update testing
 
